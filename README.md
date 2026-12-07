@@ -1,68 +1,103 @@
-# Detecting Spam Text Messages with Python
-DSA 495 Topic Brief
+# Can a Simple Model Catch Spam Texts?
 
-## Team Members
-- Bhanuja Ganni
+**DSA 495 Final Project · Bhanuja Ganni · NC State University**
 
-## One-Sentence Task
-Given the text of an SMS message, we will classify it as **spam** or **not spam**.
+Given the text of an SMS message, this project classifies it as **spam** or **not spam**, compares a constant baseline with two TF-IDF models, and examines the mistakes the best model makes.
 
-## Illustrative Input and Desired Output
-**Example input:** "Congratulations! You have won a free prize. Text WIN to 80000 now to claim it." (This is a made-up message written to look like typical spam in the dataset.)
+## Team
 
-**Desired output:** `spam`
+- Bhanuja Ganni (individual project): chose the topic and dataset, ran the analysis in Google Colab, checked the results, and presented the poster.
 
-## Background and Starting Point
-Most people get spam texts that try to get them to click a link, call a number, or pay for something. I wanted to see how well a Python model can tell these apart from normal texts. I started with the SMS Spam Collection, a public dataset where every message is already labeled as spam or not spam. Spam detection is also a classic text classification problem, so it is a good way to practice cleaning text, turning it into numbers, and testing a classifier.
+**Start here:** open `DSA495_spam_detection.ipynb`. It is the single entry point and runs the whole workflow from raw text to final results.
 
-## Intended Output and Success
-The project will produce a Python workflow in Google Colab that cleans the messages, trains a classifier, and labels new messages as spam or not spam. It will also include a short report on how well the model works and what kinds of messages it gets wrong. A phone company, a messaging app, or a regular phone user could use a tool like this to filter out unwanted texts.
+## Repository contents
 
-**Success statement:** The model catches most spam messages while rarely marking real messages as spam.
+| File or folder | Description |
+|---|---|
+| `DSA495_spam_detection.ipynb` | Main notebook: loads the data, removes duplicates, splits, trains and evaluates the three models, and runs the error analysis. Outputs are visible. |
+| `outputs/` | Files saved by the notebook: `environment.txt` (exact package versions), `data_summary.csv`, `results.csv`, `cv_results.csv`, `errors.csv`, `message_length.png`, `confusion_matrices.png`, `top_words.png` |
+| `poster/` | Final poster as an editable PowerPoint file and a high-resolution PNG |
+| `requirements.txt` | Python packages needed to rerun the notebook |
+| `README.md` | This document |
 
-## Preferred Data
+## Data
 
-### Corpus
-Each item in the corpus is one English SMS text message. Each message has two fields: a label (spam or not spam; the data file uses the word `ham` for not spam) and the message text. The corpus has 5,572 messages: 747 spam and 4,825 not spam.
+- **Dataset:** SMS Spam Collection, created by Tiago A. Almeida and José María Gómez Hidalgo (~2011–2012)
+- **Source:** UCI Machine Learning Repository, https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+- **License:** Creative Commons Attribution 4.0 (CC BY 4.0)
+- **Size:** 5,572 English SMS messages labeled `ham` (renamed "not spam") or `spam`
+- **Access:** The notebook downloads the data directly from UCI, so no data file is stored in this repository.
+- **Privacy:** Messages are not linked to names or phone numbers. The poster and README quote only short, non-personal examples.
 
-### Source and Access
-- **Dataset or corpus name:** SMS Spam Collection
-- **Original source organization or creator:** Tiago A. Almeida and José María Gómez Hidalgo
-- **Original collection process:** The creators put the dataset together around 2011–2012 for spam research. They combined messages from free research sources: 425 spam messages taken from Grumbletext, a UK forum where people posted spam texts they received; 3,375 normal messages chosen at random from the NUS SMS Corpus at the National University of Singapore; and 1,002 normal and 322 spam messages from the SMS Spam Corpus v.0.1 Big. The UCI Machine Learning Repository hosts and shares the dataset but did not collect it.
-- **Direct link:** https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-- **Access method:** Free download (one zip file). I load it in Google Colab with pandas.
-- **Access, licensing, privacy, or redistribution considerations:** The dataset uses a Creative Commons Attribution 4.0 (CC BY 4.0) license, so it can be used and shared as long as the source is credited. The messages were written by real people, but they are not linked to names or phone numbers. I will not copy any message that looks personal into this repository.
-- **Backup corpus:** Enron-Spam email dataset on Hugging Face (`SetFit/enron_spam`), which has emails labeled as spam or not spam.
+## Environment
 
-### Examples
-1. **Spam:** "PRIVATE! Your 2004 Account Statement for..." (shortened; the phone number in the message is left out)
-2. **Spam:** "Ur TONEXS subscription has been renewed and yo..." (shortened)
-3. **Not spam:** "K.then any other special?"
+- Developed and run in **Google Colab** (standard CPU runtime, Python 3).
+- Packages: pandas, numpy, scikit-learn, matplotlib (see `requirements.txt`).
+- The notebook writes the **exact versions used** to `outputs/environment.txt` each time it runs.
+- No GPU, API key, or account is needed. The only network access is the data download from UCI.
 
-The spam messages often use urgent words, offers, or subscriptions, while normal messages are short, casual texts between people.
+## How to rerun
 
-### Fit with the Task
-Every message already has a spam or not spam label, so I can train a model on part of the data and test it on the rest. The text is short, so it is easy to clean and quick to train on. Some information is missing: there are no dates, senders, or links to the original conversation, so the model can only use the words in each message. The data is also from around 2012, so newer kinds of spam (like fake delivery or bank texts) may not show up much.
+1. Open `DSA495_spam_detection.ipynb` in Google Colab (**File → Upload notebook**, or open it from GitHub).
+2. Click **Runtime → Run all**. A regular CPU runtime is enough; no GPU or access token is needed. It finishes in about a minute.
+3. Figures and tables are saved to `outputs/`.
 
-## Feasibility and Immediate Next Steps
-**Minimum viable project:** Clean the text, turn it into numbers with TF-IDF, train a Naive Bayes or logistic regression model, and report how well it does on a test set.
+To run locally instead: `pip install -r requirements.txt`, then open the notebook in Jupyter and run all cells. The random seed is fixed (`SEED = 495`), so the split and results are reproducible.
 
-**Data-access check:** I downloaded the data and loaded it in Google Colab. I counted 5,572 messages: 747 spam and 4,825 not spam.
+## Workflow
 
-**Largest current risk:** The data is unbalanced, with only about 13% spam. A model could look very accurate just by calling everything "not spam," while still missing a lot of spam.
+1. **Load** the data from UCI and rename `ham` to "not spam."
+2. **Clean** the text: lowercase it and collapse extra whitespace. Numbers and punctuation stay in the text, because prices, short codes, and "!!!" are useful spam signals.
+3. **Remove exact duplicates before splitting** (415 removed, 5,159 remain). Otherwise a copy of a message could appear in both training and test data and inflate the test score. The notebook then **checks** that no message text appears in both sets.
+4. **Split** 80/20 with stratification so both sets keep the same spam share (4,127 train / 1,032 test).
+5. **Tokenize and represent:** scikit-learn's `TfidfVectorizer` splits each message into word tokens (runs of two or more letters or digits), builds single words and two-word phrases, keeps terms that appear in at least 2 messages, and weights them with TF-IDF (sublinear term frequency). The vectorizer is fit on the training set only, inside each model pipeline.
+6. **Compare three models:**
+   - Baseline: always predict "not spam"
+   - TF-IDF + Multinomial Naive Bayes
+   - TF-IDF + logistic regression with balanced class weights
+7. **Evaluate** once on the held-out test set with accuracy, spam precision, spam recall, spam F1, macro F1, and confusion matrices. As a robustness check, the two TF-IDF models are also compared with **5-fold stratified cross-validation on the training set** (spam F1 mean, spread, min, max in `outputs/cv_results.csv`).
+8. **Inspect errors** from the best model, and the words with the largest logistic-regression weights.
 
-**Backup plan:** Judge the model with precision, recall, and F1 instead of only accuracy, and try class weights to balance the data. If the dataset causes bigger problems, switch to the Enron-Spam backup.
+## Results
 
-**Next two actions:**
-- Explore the data (message lengths, common words, spam vs. not spam counts) and push the notebook to this repo — Bhanuja Ganni — October 28, 2026
-- Build and test the first model (TF-IDF + Naive Bayes) — Bhanuja Ganni — November 4, 2026
+Only 12.4% of messages are spam, so accuracy alone is misleading.
 
-## Possible Text-Analysis Method and Evaluation (Optional)
-I plan to start with TF-IDF and a Naive Bayes or logistic regression model as a baseline. As a stretch goal, I may fine-tune a small Hugging Face model, like DistilBERT, and compare it to the baseline. I will judge the models with precision, recall, F1, and a confusion matrix on a held-out test set, and I will look at examples the models get wrong.
+| Model | Accuracy | Spam precision | Spam recall | Spam F1 | Macro F1 |
+|---|---:|---:|---:|---:|---:|
+| Baseline (always not spam) | 0.876 | 0.000 | 0.000 | 0.000 | 0.467 |
+| TF-IDF + Naive Bayes | 0.968 | 1.000 | 0.742 | 0.852 | 0.917 |
+| TF-IDF + Logistic regression | **0.986** | 0.952 | **0.938** | **0.945** | **0.969** |
 
-## Questions for the Instructor
-1. This dataset is well known and has been used in many projects. Is it okay to use, or should I add something new, like testing the model on a small set of newer spam texts?
-2. Is a simple baseline plus one Hugging Face model enough for the final project, or should I compare more methods?
+- The baseline reaches 87.6% accuracy while catching no spam at all.
+- **Logistic regression** performed best: it caught 120 of 128 spam messages and wrongly flagged 6 of 904 real messages.
+- **Naive Bayes** never flagged a real message, but it missed 33 spam messages.
 
-## AI-Use Statement
-I used Claude (an AI assistant made by Anthropic) to help prepare this brief. Before using it, I read the assignment and rubric and was already thinking about project ideas. Claude explained the assignment steps and suggested a list of topics, and I picked spam detection because it matched ideas I was already considering. I used Claude to draft the README sections, including the risks and backup plan, and I reviewed and edited them. I ran the code in Google Colab myself to load the data, and the counts and examples come from my own run.
+**Cross-validation check (5 stratified folds of the training set, spam F1):**
+
+| Model | Mean | Std | Min | Max |
+|---|---:|---:|---:|---:|
+| TF-IDF + Naive Bayes | 0.796 | 0.039 | 0.736 | 0.849 |
+| TF-IDF + Logistic regression | 0.933 | 0.014 | 0.917 | 0.957 |
+
+Logistic regression's lowest fold (0.917) is higher than Naive Bayes's best fold (0.849), and its scores vary less, so its advantage is not the result of one lucky test split. The test-set F1 (0.945) falls within its cross-validation range.
+
+The words that pushed messages toward spam were calls to action and contact details (*call, txt, free, reply, mobile, stop, www*). Personal words (*my, me, ok*) pushed toward not spam.
+
+## Error analysis
+
+Logistic regression made 14 errors out of 1,032 test messages.
+
+- **Missed spam (8):** Several are messages *complaining about* spam, such as "Bought one ringtone and now getting texts costing 3 pound offering more tones etc." These came from a forum where people reported spam, so their labels are debatable. Others are written to sound personal ("LIFE has never been this much fun and great until you came in…").
+- **Real messages flagged as spam (6):** These use spam-like wording, such as "Reply Toll Free with Yes or No" or "Send ur birthdate… Reply must." Some look promotional, so the boundary between the classes is blurry.
+- **Data artifact:** The tokens "lt" and "gt" appear among the strongest not-spam words. They come from `&lt;#&gt;`, a placeholder the dataset uses where numbers were removed, so part of what the model learned reflects how the data was prepared rather than language.
+
+## Limitations
+
+- The messages are from around 2012 and mostly from the UK and Singapore, so modern scams (fake delivery, bank, or crypto texts) may look different.
+- The final scores come from one held-out test set; the cross-validation check shows how much spam F1 varies across folds, but the dataset is still small (128 spam messages in the test set).
+- Some labels are questionable, so scores measure agreement with the dataset's labels, not ground truth.
+- In real use, a false positive can hide an important message, so uncertain messages are better sent to a "maybe spam" folder than deleted.
+
+## AI-use statement
+
+I chose this project and dataset in my October topic brief. I used Claude (an AI assistant) to help write the analysis notebook, draft and lay out the poster, and draft this README. I ran the full notebook myself in Google Colab, checked that every number, figure, and quoted message matches my own outputs, and asked Claude to explain the results so I could interpret them correctly.

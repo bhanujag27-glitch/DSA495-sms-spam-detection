@@ -1,0 +1,3 @@
+label,messages,percent,median words
+not spam,4517,87.6,11.0
+spam,642,12.4,25.0

@@ -1,0 +1,4 @@
+model,accuracy,spam precision,spam recall,spam F1,macro F1
+Baseline (always not spam),0.876,0.0,0.0,0.0,0.467
+TF-IDF + Naive Bayes,0.968,1.0,0.742,0.852,0.917
+TF-IDF + Logistic regression,0.986,0.952,0.938,0.945,0.969
